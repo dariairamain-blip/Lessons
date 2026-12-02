@@ -11,7 +11,7 @@ main{padding:12px;max-width:720px;margin:0 auto 90px}
 .row{display:flex;margin:8px 0}.row.me{justify-content:flex-end}
 .b{max-width:88%;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 2px #0001;font-size:15.5px;line-height:1.45}
 .me .b{background:#e6efe9}.who{font-size:12px;font-weight:700;color:#8a6d3b;margin-bottom:3px}.me .who{color:#2f7a5a}
-.b.playing{outline:2px solid #e0a458}
+.b.playing{outline:2px solid #e0a458}.b.wait{outline:2px dashed #e0a458;outline-offset:2px}
 .tools{margin-top:6px;display:flex;gap:6px}.tools button{border:1px solid #ccc;background:#fff;border-radius:14px;padding:3px 9px;font-size:13px}
 .ru{display:none;margin-top:6px;font-size:13.5px;color:#555;border-top:1px dashed #ccc;padding-top:6px}.ru.show{display:block}
 .hid .txt{display:none}.reveal{display:none;border:0;background:#2f7a5a;color:#fff;border-radius:14px;padding:6px 12px;font-size:13px}.hid .reveal{display:inline-block}
@@ -267,7 +267,7 @@ let GI=0;SECTIONS.forEach((s,si)=>{const h=document.createElement('div');h.class
    b.innerHTML=(k?'':`<div class="who">${me?'Ich':'Recruiter'} <span class="lv lv${lv}">${lv}</span></div>`)+`<div class="txt"></div>${me&&!k?'<button class="reveal">👁 Показать ответ</button>':''}<div class="tools"><button class="p">🔊</button><button class="t">🌐</button></div><div class="ru"></div>`;
    wordify(b.querySelector('.txt'),sd);b.querySelector('.ru').textContent=rr[k];r.appendChild(b);dlg.appendChild(r);
    const idx=lines.length;const L={b,de:sd,ru:rr[k],me,row:r,grp,first:!k};lines.push(L);grp.push(idx);
-   b.querySelector('.p').onclick=()=>{auto=false;upd();play(idx)};
+   b.querySelector('.p').onclick=()=>{auto=false;upd();stopGap();play(idx)};
    b.querySelector('.t').onclick=()=>b.querySelector('.ru').classList.toggle('show');
    if(me&&!k)b.querySelector('.reveal').onclick=()=>{unhide(L);play(idx)};
   });
@@ -281,16 +281,26 @@ function say(t,me,done){speechSynthesis.cancel();if(!sound){done&&setTimeout(don
 function play(i){if(i<0||i>=lines.length)return;cur=i;lines.forEach(l=>l.b.classList.remove('playing'));const L=lines[i];
  L.b.classList.add('playing');L.b.scrollIntoView({behavior:'smooth',block:'center'});
  if(train&&L.me&&(L.row.classList.contains('hid')||L.row.classList.contains('hidx'))){auto=false;upd();return}
- say(L.de,L.me,()=>{L.b.classList.remove('playing');if(auto)play(i+1)});}
+ if(auto){autoParts(i,splitHalf(L.de),0);return}
+ say(L.de,L.me,()=>{L.b.classList.remove('playing')});}
+const CONJ=/^(und|aber|weil|dass|denn|oder|wenn|damit|sondern|da|ob|als|bevor|nachdem|sodass|deshalb|deswegen|trotzdem|obwohl|während|wo|was|wie|bis|um)$/i;
+function splitHalf(t){const w=t.trim().split(/\s+/);if(w.length<=12)return[t];const mid=w.length/2;let best=-1,bd=99;
+ for(let k=3;k<=w.length-3;k++){const ok=/[,;:–—]$/.test(w[k-1])||CONJ.test(w[k]);if(ok){const d=Math.abs(k-mid);if(d<bd){bd=d;best=k}}}
+ if(best<0||bd>w.length/4)best=Math.round(mid);return[w.slice(0,best).join(' '),w.slice(best).join(' ')]}
+function autoParts(i,parts,k){const L=lines[i];clearTimeout(window.GAP);
+ say(parts[k],L.me,()=>{if(!auto){L.b.classList.remove('playing');return}L.b.classList.add('wait');
+  window.GAP=setTimeout(()=>{L.b.classList.remove('wait');if(!auto){L.b.classList.remove('playing');return}
+   if(k+1<parts.length)autoParts(i,parts,k+1);else{L.b.classList.remove('playing');play(i+1)}},5000)})}
+function stopGap(){clearTimeout(window.GAP);document.querySelectorAll('.wait').forEach(e=>e.classList.remove('wait'))}
 function upd(){bA.classList.toggle('on',auto);bA.textContent=auto?'⏸ Авто':'▶ Авто'}
 const bA=document.getElementById('bAuto');
-bA.onclick=()=>{auto=!auto;upd();if(auto)play(cur<0?0:cur);else speechSynthesis.cancel()};
+bA.onclick=()=>{auto=!auto;upd();stopGap();if(auto)play(cur<0?0:cur);else speechSynthesis.cancel()};
 document.getElementById('bSound').onclick=e=>{sound=!sound;e.target.classList.toggle('on',sound);e.target.textContent=sound?'🔊 Звук':'🔇 Звук';if(!sound)speechSynthesis.cancel()};
 document.getElementById('bSlow').onclick=e=>{slow=!slow;e.target.classList.toggle('on',slow)};
 document.getElementById('bTrain').onclick=e=>{train=!train;e.target.classList.toggle('on',train);lines.forEach(l=>{if(l.me){l.row.classList.toggle(l.first?'hid':'hidx',train)}})};
-document.getElementById('pPrev').onclick=()=>{auto=false;upd();play(Math.max(0,cur-1))};
-document.getElementById('pNext').onclick=()=>{auto=false;upd();play(cur+1)};
-document.getElementById('pPlay').onclick=()=>{if(speechSynthesis.speaking){speechSynthesis.cancel()}else play(cur<0?0:cur)};
+document.getElementById('pPrev').onclick=()=>{auto=false;upd();stopGap();play(Math.max(0,cur-1))};
+document.getElementById('pNext').onclick=()=>{auto=false;upd();stopGap();play(cur+1)};
+document.getElementById('pPlay').onclick=()=>{stopGap();if(speechSynthesis.speaking||auto){auto=false;upd();speechSynthesis.cancel()}else play(cur<0?0:cur)};
 
 const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC');
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
