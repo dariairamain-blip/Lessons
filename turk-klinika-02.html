@@ -44,8 +44,9 @@ h2{font-size:21px;line-height:1.2;margin:4px 0 4px}
 .fb.ok{background:var(--oksoft)}.fb.bad{background:var(--badsoft)}
 .row{display:flex;gap:8px}.row .btn{margin:6px 0}
 .cnt{font-size:13px;color:var(--mut)}
-#skip{display:flex;justify-content:center;padding:4px 8px 24px}
-#skip button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 14px;font-size:14px}
+#skip{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 14px 24px;max-width:560px;margin:0 auto}
+.navrow{display:flex;gap:8px;width:100%}.navrow button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;font-size:15px;padding:6px 4px}
+#skip .skipb{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 14px;font-size:14px}#skip .skipb[hidden]{display:none}
 #skip[hidden]{display:none}
 .bub{max-width:88%;padding:8px 11px;border-radius:14px;margin:6px 0;font-size:16px}
 .bub.l{background:var(--card)}.bub.r{background:var(--redsoft);margin-left:auto}
@@ -68,6 +69,7 @@ input.code{width:100%;font-size:17px;padding:12px;border-radius:12px;border:1.5p
 .tog{display:flex;gap:8px;margin:8px 0}.tog button{flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 6px;font-size:15px;min-height:46px}.tog button.on{border-color:var(--red);background:var(--redsoft);font-weight:600}
 .ml{margin-top:6px;font-size:14.5px}.ml div{padding:3px 0;border-top:1px solid var(--line)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:6px 11px;font-size:14px;min-height:36px}.chips button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.lchips{flex-wrap:nowrap;gap:4px;overflow-x:auto}.lchips button{padding:5px 7px;font-size:13px;flex:none}
 .scn{font-weight:700;font-size:15px;margin:12px 0 2px}
 .menu button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:15.5px;min-height:44px}
 .menu button.cur{border-color:var(--red);border-width:2px}
@@ -81,7 +83,7 @@ input.code{width:100%;font-size:17px;padding:12px;border-radius:12px;border:1.5p
   <button id="bAuto" aria-label="Автоозвучка">🔈</button>
 </div>
 <main id="app"></main>
-<div id="skip" hidden><button id="bSkip">⏭ Пропустить эту страницу</button></div>
+<div id="skip" hidden><div class="navrow"><button id="nBack">◀ Назад</button><button id="nHome">🏠 Меню</button><button id="nFwd">Вперёд ▶</button></div><button id="bSkip" class="skipb">⏭ Пропустить эту страницу</button></div>
 <div id="popRoot"></div>
 
 <script>
@@ -236,9 +238,9 @@ const clean=s=>s.replace(/_{2,}/g,' , ').replace(/[^\p{L}\p{N}\s,.!?'’-]/gu,' 
 let qTok=0;
 function stop(){qTok++;if(syn)syn.cancel();document.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking'))}
 function say(text,el,lang){lang=lang||'tr-TR';return new Promise(res=>{if(!syn){res();return}const u=new SpeechSynthesisUtterance(clean(text));u.lang=lang;if(VO[lang])u.voice=VO[lang];u.rate=.92;let done=false;const fin=()=>{if(done)return;done=true;el&&el.classList.remove('speaking');res()};u.onend=fin;u.onerror=fin;el&&el.classList.add('speaking');syn.speak(u);setTimeout(fin,Math.max(2500,text.length*140))})}
-async function seq(list){stop();const my=++qTok;for(const [t,el] of list){if(my!==qTok)return;await say(t,el);if(my!==qTok)return;await new Promise(r=>setTimeout(r,250))}}
+async function seq(list){stop();const my=++qTok;for(const [t,el,lg] of list){if(my!==qTok)return;await say(t,el,lg);if(my!==qTok)return;await new Promise(r=>setTimeout(r,250))}}
 function one(t,el,lang){stop();++qTok;say(t,el,lang)}
-const sayA=(t,el)=>auto?say(t,el):new Promise(r=>setTimeout(r,400));
+const sayA=(t,el,lg)=>auto?say(t,el,lg):new Promise(r=>setTimeout(r,400));
 /* ---------- утилиты ---------- */
 const $=s=>document.querySelector(s);const app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -250,10 +252,35 @@ function figHtml(k){return `<div class="fig" data-fig="${k}">${FIG[k]}<div class
 function trBox(t){return `<div class="rus" data-trbox="${esc(t)}" hidden>${esc(TR[t]||DICT[t.toLocaleLowerCase('tr')]||'')}</div>`}
 function popup(html){const r=$('#popRoot');r.innerHTML=`<div class="pop"><div><button class="x" aria-label="Закрыть">✕</button>${html}</div></div>`;r.querySelector('.x').onclick=()=>r.innerHTML='';r.querySelector('.pop').onclick=e=>{if(e.target.classList.contains('pop'))r.innerHTML=''};return r}
 document.addEventListener('click',e=>{const sl=e.target.closest('[data-sayl]');if(sl){e.stopPropagation();one(sl.dataset.txt,sl.parentElement,sl.dataset.sayl);return}const m=e.target.closest('[data-ml]');if(m){e.stopPropagation();const b=document.getElementById(m.dataset.ml);b.hidden=!b.hidden;return}const s=e.target.closest('[data-say]');if(s){e.stopPropagation();one(s.dataset.say,s.closest('.card,.ow,.bub,div'));return}const t=e.target.closest('[data-tr]');if(t){e.stopPropagation();const box=document.querySelector(`[data-trbox="${CSS.escape(t.dataset.tr)}"]`);if(box)box.hidden=!box.hidden;return}const z=e.target.closest('[data-zoom]');if(z){e.stopPropagation();popup(`<div class="fig big">${FIG[z.dataset.zoom]}</div><p class="cnt">Нажмите на турецкое слово — оно прозвучит.</p>`);return}const h=e.target.closest('[data-hint]');if(h){const b=document.getElementById(h.dataset.hint);b.hidden=!b.hidden}},true);
+/* ---------- упражнения на других языках ---------- */
+const LORD=['ru','en','es','de','pt'];
+const LV={tr:'tr-TR'};LANGS.forEach(([k,f,v])=>{if(v)LV[k]=v});
+const FLAG={tr:'🇹🇷',ru:'🇷🇺',en:'🇬🇧',es:'🇪🇸',de:'🇩🇪',pt:'🇵🇹'};
+const LNAME={tr:'турецкий',ru:'русский',en:'английский',es:'испанский',de:'немецкий',pt:'португальский'};
+const TXT2ID={};for(const k in P){TXT2ID[P[k].t]=k;for(const L in P[k].ml)TR[P[k].ml[L]]=P[k].r}
+const TERMML={};TERMS.forEach(g=>g.list.forEach(t=>{TERMML[t[0]]={ru:t[1],en:t[2],es:t[3],de:t[4],pt:t[5]};[2,3,4,5].forEach(i=>{TR[t[i]]=t[1]})}));
+const BLOCK={};PAGES.forEach(p=>{if(p.k==='learn')p.ids.forEach(id=>BLOCK[id]=p.ids)});
+const ptxt=(id,L)=>L==='ru'?P[id].r:P[id].ml[L];
+const others=id=>(BLOCK[id]||[]).filter(x=>x!==id);
+const EXP={};
+function expand(key){if(EXP[key])return EXP[key];const base=EX[key];if(!/^e/.test(key))return EXP[key]=base;const out=base.slice();
+ LORD.forEach(L=>{const used=new Set();base.forEach(t=>{let id=null;
+  if(t.type==='sit')id=TXT2ID[t.ok];else if(t.type==='fill')id=TXT2ID[t.s.replace('___',t.ok)];else if(t.type==='lis')id=TXT2ID[t.t];
+  if(t.type==='match'){if(L==='ru'||t.lang==='en')return;const pr=t.pairs.map(([w,ru])=>TERMML[w]?[TERMML[w][L],ru]:null);if(pr.every(Boolean)&&!used.has('m')){used.add('m');out.push({id:t.id+'_'+L,type:'match',L,src:L,pairs:pr})}return}
+  if(!id||used.has(id)||others(id).length<2)return;used.add(id);const oth=others(id);
+  if(t.type==='sit')out.push({id:t.id+'_'+L,type:'sitL',L,q:t.q,ok:ptxt(id,L),bad:oth.map(k=>ptxt(k,L)),why:'«'+P[id].t+'» — '+P[id].r});
+  else if(t.type==='fill')out.push({id:t.id+'_'+L,type:'trL',L,s:P[id].t,ok:ptxt(id,L),bad:oth.map(k=>ptxt(k,L)),why:'«'+P[id].t+'» — '+P[id].r});
+  else if(t.type==='lis'&&L!=='ru')out.push({id:t.id+'_'+L,type:'lisL',L,t:P[id].ml[L],ok:P[id].r,bad:oth.map(k=>P[k].r)});
+ })});
+ return EXP[key]=out}
+function ctlL(text,L){if(L==='ru')return '';return `<span class="ctl"><button class="ib sm" data-sayl="${LV[L]}" data-txt="${esc(text)}" aria-label="Послушать">🔊</button><button class="ib sm" data-tr="${esc(text)}" aria-label="Перевод">🌐</button></span>`}
 /* ---------- навигация ---------- */
-let pi=ls.get(KEY+'page',0);let exState=null;
-function go(i){stop();pi=Math.max(0,Math.min(PAGES.length-1,i));ls.set(KEY+'page',pi);exState=null;render();scrollTo(0,0)}
-$('#back').onclick=()=>{if(exState&&exState.idx>0){exState.idx--;showTask();return}go(pi-1)};
+let tg=0;
+let pi=ls.get(KEY+'page',0);let exState=null;let atEnd=false;const SEEN={};
+function go(i,end){stop();atEnd=!!end;pi=Math.max(0,Math.min(PAGES.length-1,i));ls.set(KEY+'page',pi);exState=null;if(PAGES[pi].k==='terms')tg=end?TERMS.length-1:0;render();scrollTo(0,0)}
+function navBack(){stop();if(exState&&exState.idx>0){exState.idx--;showTask();return}if(PAGES[pi].k==='terms'&&tg>0){tg--;terms();scrollTo(0,0);return}go(pi-1,true)}
+function navFwd(){stop();if(exState){if(exState.idx<exState.tasks.length-1){exState.idx++;showTask()}else finishEx();return}if(PAGES[pi].k==='terms'&&tg<TERMS.length-1){tg++;terms();scrollTo(0,0);return}go(pi+1)}
+$('#back').onclick=navBack;$('#nBack').onclick=navBack;$('#nFwd').onclick=navFwd;$('#nHome').onclick=()=>go(0);
 $('#bSkip').onclick=()=>go(pi+1);
 $('#bAuto').onclick=()=>{auto=!auto;ls.set(KEY+'auto',auto);setAutoBtn();if(!auto)stop()};
 function setAutoBtn(){$('#bAuto').textContent=auto?'🔈':'🔇';$('#bAuto').setAttribute('aria-label',auto?'Автоозвучка включена':'Автоозвучка выключена')}
@@ -267,7 +294,7 @@ function showMenu(){const r=popup(`<h2>Содержание урока</h2><p cl
 $('#bMenu').onclick=showMenu;
 function showAnswers(){const a=Object.values(answers);popup(`<h2>📝 Мои ответы</h2><p class="sub">Последний ответ на каждое задание. При повторе ответ перезаписывается.</p>${a.length?a.map(x=>`<div class="ans">${x.ok?'✅':'❌'} ${esc(x.q)}<br><span class="cnt">Ваш ответ: ${esc(x.a)}${x.ok?'':' · Верно: '+esc(x.c)}</span></div>`).join(''):'<p>Пока ответов нет.</p>'}`)}
 /* ---------- страницы ---------- */
-function render(){const p=PAGES[pi];const inLesson=p.k!=='start'&&WHO;$('#top').hidden=!inLesson;$('#skip').hidden=!(inLesson&&p.k!=='end');setAutoBtn();if(!WHO)return gate();if(p.k!=='start')$('#ttl').textContent=p.ttl;({start,learn,ex:startEx,dlg,terms,figp,end})[p.k](p)}
+function render(){const p=PAGES[pi];const inLesson=p.k!=='start'&&WHO;$('#top').hidden=!inLesson;$('#skip').hidden=!inLesson;$('#bSkip').hidden=p.k==='end';setAutoBtn();if(!WHO)return gate();if(p.k!=='start')$('#ttl').textContent=p.ttl;({start,learn,ex:startEx,dlg,terms,figp,end})[p.k](p)}
 
 /* код: латиница/кириллица, любой регистр, пробелы, дефисы, апострофы, турецкие ı/İ, буквы с точками и чёрточками */
 const CYR={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'h','ц':'c','ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya','і':'i','ї':'i','є':'e','ґ':'g','ә':'a','ң':'n','ғ':'g','ү':'u','ұ':'u','қ':'k','ө':'o','һ':'h'};
@@ -283,37 +310,46 @@ function dlgHtml(pre){let n=0;return DLG.map((sc,si)=>`<div class="scn">${esc(sc
 function bindScenes(pre){app.parentElement.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{let st=0;for(let k=0;k<+b.dataset.scene;k++)st+=DLG[k].lines.length;seq(DLG[+b.dataset.scene].lines.map((d,j)=>[d[1],document.getElementById(pre+(st+j))]))})}
 function dlg(){app.innerHTML=`<h2>${esc(PAGES[pi].ttl)}</h2><p class="sub">Прочитайте диалог или послушайте его.</p><button class="btn alt" id="all">🔊 Прочитать весь диалог</button>${dlgHtml('b')}<button class="btn" id="nx">К вопросам ▶</button>`;$('#all').onclick=()=>seq(DL.map((d,i)=>[d[1],$('#b'+i)]));bindScenes('b');$('#nx').onclick=()=>{markDone(pi);go(pi+1)}}
 function figp(p){app.innerHTML=`<h2>${esc(p.ttl)}</h2><div class="fig">${FIG[p.fig]}</div><p class="cnt">Нажмите на турецкое слово на рисунке — оно прозвучит.</p><button class="btn" id="nx">Дальше ▶</button>`;$('#nx').onclick=()=>{markDone(pi);go(pi+1)}}
-let tg=0;
 function terms(){const g=TERMS[tg];app.innerHTML=`<h2>Термины на 5 языках</h2><p class="sub">Выберите группу. Перевод — 🌐, другие языки — 🌍.</p><div class="chips">${TERMS.map((x,i)=>`<button data-g="${i}" class="${i===tg?'on':''}">${esc(x.g)}</button>`).join('')}</div>${g.fig?`<button class="ib sm" data-zoom="${g.fig}" style="width:auto;padding:0 8px;margin-bottom:4px">🖼 Рисунок к этой группе</button>`:''}${g.list.map((t,i)=>`<div class="card" id="tc${i}" style="padding:7px 10px;margin:6px 0"><span class="tr">${esc(t[0])}</span>${ctl(t[0])}<button class="ib" data-ml="tm${i}" aria-label="Другие языки" style="margin-left:6px">🌍</button>${trBox(t[0])}${mlBox('tm'+i,{ru:t[1],en:t[2],es:t[3],de:t[4],pt:t[5]})}</div>`).join('')}<button class="btn" id="nx">${tg<TERMS.length-1?'Следующая группа ▶':'Дальше ▶'}</button>`;app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{tg=+b.dataset.g;terms()});$('#nx').onclick=()=>{if(tg<TERMS.length-1){tg++;terms();scrollTo(0,0)}else{markDone(pi);tg=0;go(pi+1)}};if(auto)seq(g.list.map((t,i)=>[t[0].replace(/\(.*\)/,''),$('#tc'+i)]))}
 function end(){sendEventOnce();const a=Object.values(answers);const ok=a.filter(x=>x.ok).length;app.innerHTML=`<div class="big">🎉</div><h1 style="text-align:center">Урок 2 пройден!</h1><p class="sub" style="text-align:center">Верных ответов: ${ok} из ${a.length}</p><button class="btn" id="ans">📝 Мои ответы</button><button class="btn alt" id="dict">📖 Словарь урока</button><button class="btn alt" id="again">🔁 Пройти урок заново</button>`;$('#ans').onclick=showAnswers;$('#dict').onclick=()=>$('#bDict').click();$('#again').onclick=()=>go(1);app.insertAdjacentHTML('beforeend','<button class="btn alt" id="mn">☰ Содержание урока</button>');$('#mn').onclick=showMenu}
 function sendEventOnce(){if(!ls.get(KEY+'done',false)){ls.set(KEY+'done',true);sendEvent('lessonDone')}}
 /* ---------- упражнения ---------- */
-function startEx(p,list,errRound){exState={key:p.ex,tasks:list||EX[p.ex],idx:0,wrong:new Set(),err:!!errRound};showTask()}
+function startEx(p,list,errRound){const tasks=list||expand(p.ex);if(errRound)tasks.forEach(t=>delete SEEN[t.id]);exState={key:p.ex,tasks,idx:(atEnd&&!errRound)?tasks.length-1:0,wrong:new Set(tasks.filter(t=>SEEN[t.id]!==undefined&&answers[t.id]&&!answers[t.id].ok).map(t=>t.id)),err:!!errRound};atEnd=false;showTask()}
+const againRow=()=>`<div class="row"><button class="btn alt" id="rt">🔁 Ответить ещё раз</button><button class="btn" id="nx">Дальше ▶</button></div>`;
+function bindAgain(t){$('#rt').onclick=()=>{delete SEEN[t.id];showTask()};$('#nx').onclick=next}
 function record(t,q,a,c,ok){answers[t.id]={q,a,c,ok};ls.set(KEY+'ans',answers)}
 function finishEx(){const p=PAGES[pi];markDone(pi);const w=exState.tasks.filter(t=>exState.wrong.has(t.id));if(w.length){const r=popup(`<h2>Работа над ошибками?</h2><p>Ошибок в этом упражнении: ${w.length}. Повторить задания с ошибками?</p><div class="row"><button class="btn" id="ey">Да</button><button class="btn alt" id="en">Нет</button></div>`);r.querySelector('#ey').onclick=()=>{r.innerHTML='';startEx(p,w,true)};r.querySelector('#en').onclick=()=>{r.innerHTML='';go(pi+1)}}else go(pi+1)}
 function next(){exState.idx++;if(exState.idx>=exState.tasks.length)finishEx();else showTask()}
-function head(){return `<h2>${esc(PAGES[pi].ttl)}${exState.err?' · работа над ошибками':''}</h2><p class="cnt">Задание ${exState.idx+1} из ${exState.tasks.length}</p>`}
-function showTask(){stop();const t=exState.tasks[exState.idx];({sit:taskChoice,fill:taskChoice,dq:taskChoice,lis:taskLis,match:taskMatch})[t.type](t);window.scrollTo(0,0)}
+function head(){const ts=exState.tasks,cur=ts[exState.idx],cl=cur.L||'tr';const langs=[...new Set(ts.map(t=>t.L||'tr'))];const grp=ts.filter(t=>(t.L||'tr')===cl);const chips=langs.length>1?`<div class="chips lchips">${langs.map(L=>`<button data-lj="${ts.findIndex(t=>(t.L||'tr')===L)}" class="${L===cl?'on':''}" aria-label="${LNAME[L]}">${FLAG[L]} ${L.toUpperCase()}</button>`).join('')}</div>`:'';return `<h2>${esc(PAGES[pi].ttl)}${exState.err?' · работа над ошибками':''}</h2>${chips}<p class="cnt">${FLAG[cl]} ${LNAME[cl]} · задание ${grp.indexOf(cur)+1} из ${grp.length}</p>`}
+function bindChips(){app.querySelectorAll('[data-lj]').forEach(b=>b.onclick=()=>{exState.idx=+b.dataset.lj;showTask()})}
+function showTask(){stop();const t=exState.tasks[exState.idx];({sit:taskChoice,fill:taskChoice,dq:taskChoice,sitL:taskChoice,trL:taskChoice,lis:taskLis,lisL:taskLis,match:taskMatch})[t.type](t);bindChips();window.scrollTo(0,0)}
 function taskChoice(t){const opts=shuf([t.ok,...t.bad]);let qHtml='';let speakList=[];
-if(t.type==='sit')qHtml=`<div class="card"><b>${esc(t.q)}</b></div><p class="q">Выберите фразу:</p>`;
+const OL=t.L||'tr';
+if(t.type==='sit'||t.type==='sitL')qHtml=`<div class="card"><b>${esc(t.q)}</b></div><p class="q">Выберите фразу${t.L?' ('+LNAME[t.L]+')':''}:</p>`;
+else if(t.type==='trL'){qHtml=`<p class="q">Как это будет по-${{ru:'русски',en:'английски',es:'испански',de:'немецки',pt:'португальски'}[t.L]}?</p><div class="card" id="qs"><span class="tr">${esc(t.s)}</span>${ctl(t.s)}${trBox(t.s)}</div>`;speakList.push([t.s,null])}
 else{qHtml=`<p class="q">${t.type==='fill'?'Вставьте пропущенное:':'Ответьте на вопрос по диалогу:'}</p><div class="card" id="qs"><span class="tr">${esc(t.s)}</span>${ctl(t.s)}${trBox(t.s)}</div>`;speakList.push([t.s,null])}
-app.innerHTML=head()+qHtml+opts.map((o,i)=>`<div class="ow"><button class="opt" data-o="${i}" id="o${i}">${esc(o)}</button>${ctl(o,1)}${trBox(o)}</div>`).join('')+`<div id="fbx"></div>`+(t.type==='dq'?`<button class="btn alt" id="redlg">📄 Перечитать диалог</button>`:'');
+app.innerHTML=head()+qHtml+opts.map((o,i)=>`<div class="ow"><button class="opt" data-o="${i}" id="o${i}">${esc(o)}</button>${OL==='tr'?ctl(o,1):ctlL(o,OL)}${OL==='tr'||OL==='ru'?(OL==='tr'?trBox(o):''):trBox(o)}</div>`).join('')+`<div id="fbx"></div>`+(t.type==='dq'?`<button class="btn alt" id="redlg">📄 Перечитать диалог</button>`:'');
 if(t.type==='dq')$('#redlg').onclick=()=>{const r=popup(`<h2>Диалог</h2>${dlgHtml('pb')}`);r.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{let st=0;for(let k=0;k<+b.dataset.scene;k++)st+=DLG[k].lines.length;seq(DLG[+b.dataset.scene].lines.map((d,j)=>[d[1],document.getElementById('pb'+(st+j))]))})};
-if(speakList.length)speakList[0][1]=$('#qs');opts.forEach((o,i)=>speakList.push([o,$('#o'+i)]));
-if(auto)seq(speakList);
+if(speakList.length)speakList[0][1]=$('#qs');if(OL!=='ru')opts.forEach((o,i)=>speakList.push([o,$('#o'+i),LV[OL]]));
 let answered=false;
-app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;stop();const o=opts[+b.dataset.o];const ok=o===t.ok;const qtxt=t.q||t.s;record(t,qtxt,o,t.ok,ok);const okBtn=[...app.querySelectorAll('.opt')].find(x=>opts[+x.dataset.o]===t.ok);okBtn.classList.add('ok');
- if(ok){exState.wrong.delete(t.id);sayA(t.type==='fill'?t.s.replace('___',t.ok):t.ok,okBtn).then(()=>setTimeout(()=>{if(exState&&exState.tasks[exState.idx]===t)next()},500))}
- else{exState.wrong.add(t.id);b.classList.add('bad');const line=t.type==='dq'?`<div>В диалоге: «${esc(DL[t.line][1])}»</div>`:'';$('#fbx').innerHTML=`<div class="fb bad"><b>Верно: ${esc(t.ok)}</b>${line}<div>${esc(t.why)}</div></div><div class="row"><button class="btn alt" id="rt">🔁 Ещё раз</button><button class="btn" id="nx">Дальше ▶</button></div>`;$('#rt').onclick=()=>showTask();$('#nx').onclick=next;$('#fbx').scrollIntoView({block:'nearest'});setTimeout(()=>{if(exState&&exState.tasks[exState.idx]===t)sayA(t.type==='fill'?t.s.replace('___',t.ok):t.ok,okBtn)},1000)}})}
-function taskLis(t){const opts=shuf([t.ok,...t.bad]);app.innerHTML=head()+`<p class="q">Послушайте фразу и выберите перевод:</p><button class="btn alt" id="pl">🔊 Послушать ещё раз</button><div id="reveal"></div>`+opts.map((o,i)=>`<div class="ow"><button class="opt" data-o="${i}">${esc(o)}</button></div>`).join('')+`<div id="fbx"></div>`;
-$('#pl').onclick=()=>one(t.t,$('#pl'));if(auto)setTimeout(()=>one(t.t,$('#pl')),300);let answered=false;
-app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;stop();const o=opts[+b.dataset.o];const ok=o===t.ok;record(t,'Аудирование: '+t.t,o,t.ok,ok);const okBtn=[...app.querySelectorAll('.opt')].find(x=>opts[+x.dataset.o]===t.ok);okBtn.classList.add('ok');$('#reveal').innerHTML=`<div class="card"><span class="tr">${esc(t.t)}</span>${ctl(t.t,1)}${trBox(t.t)}</div>`;
- if(ok){exState.wrong.delete(t.id);sayA(t.t,null).then(()=>setTimeout(()=>{if(exState&&exState.tasks[exState.idx]===t)next()},500))}
- else{exState.wrong.add(t.id);b.classList.add('bad');$('#fbx').innerHTML=`<div class="fb bad"><b>Верно: ${esc(t.ok)}</b></div><div class="row"><button class="btn alt" id="rt">🔁 Ещё раз</button><button class="btn" id="nx">Дальше ▶</button></div>`;$('#rt').onclick=()=>showTask();$('#nx').onclick=next;setTimeout(()=>{if(exState&&exState.tasks[exState.idx]===t)sayA(t.t,null)},1000)}})}
-function taskMatch(t){const L=shuf(t.pairs.map(p=>p[0])),R=shuf(t.pairs.map(p=>p[1]));let sel=null,left=t.pairs.length,miss=0;
-app.innerHTML=head()+`<p class="q">Соедините пары: сначала турецкое слово, потом ${t.lang==='en'?'английское':'перевод'}.</p><div class="mt"><div>${L.map((w,i)=>`<button data-l="${i}" style="width:100%;margin-bottom:8px">${esc(w)}</button>`).join('')}</div><div>${R.map((w,i)=>`<button data-r="${i}" style="width:100%;margin-bottom:8px">${esc(w)}</button>`).join('')}</div></div><div id="fbx"></div>`;
-app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel','bad'));b.classList.add('sel');sel=b;if(auto)one(L[+b.dataset.l],null)});
-app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(!sel)return;const tw=L[+sel.dataset.l],rw=R[+b.dataset.r];const ok=t.pairs.some(p=>p[0]===tw&&p[1]===rw);if(ok){sel.classList.add('done');b.classList.add('done');sel.classList.remove('sel');sel=null;left--;if(!left){record(t,'Соедините пары',miss?'ошибок: '+miss:'без ошибок','все пары',!miss);if(miss)exState.wrong.add(t.id);else exState.wrong.delete(t.id);setTimeout(()=>{if(exState&&exState.tasks[exState.idx]===t)next()},700)}}else{miss++;b.classList.add('bad');sel.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),700);$('#fbx').innerHTML=`<div class="fb bad">${esc(tw)} — ${esc(t.pairs.find(p=>p[0]===tw)[1])}</div>`}})}
+const finish=(o,review)=>{answered=true;const ok=o===t.ok;const btns=[...app.querySelectorAll('.opt')];const okBtn=btns.find(x=>opts[+x.dataset.o]===t.ok);const chBtn=btns.find(x=>opts[+x.dataset.o]===o);okBtn.classList.add('ok');const full=t.type==='fill'?t.s.replace('___',t.ok):t.ok;const fl=OL==='ru'?null:LV[OL];const sayF=(el)=>fl?sayA(full,el,fl):new Promise(r=>setTimeout(r,500));
+ if(ok){if(review){$('#fbx').innerHTML=`<div class="fb ok"><b>✅ Верно: ${esc(t.ok)}</b></div>`+againRow();bindAgain(t)}else sayF(okBtn).then(()=>setTimeout(()=>{if(exState&&exState.tasks[exState.idx]===t)next()},500))}
+ else{chBtn.classList.add('bad');const line=t.type==='dq'?`<div>В диалоге: «${esc(DL[t.line][1])}»</div>`:'';$('#fbx').innerHTML=`<div class="fb bad"><b>Верно: ${esc(t.ok)}</b>${line}<div>${esc(t.type==='sitL'||t.type==='trL'?'По-турецки: «'+t.why.split('» — ')[0].slice(1)+'»':t.why)}</div></div>`+againRow();bindAgain(t);if(!review){$('#fbx').scrollIntoView({block:'nearest'});setTimeout(()=>{if(exState&&exState.tasks[exState.idx]===t)sayF(okBtn)},1000)}}};
+if(SEEN[t.id]!==undefined)finish(SEEN[t.id],true);else if(auto)seq(speakList);
+app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(answered)return;stop();const o=opts[+b.dataset.o];const ok=o===t.ok;SEEN[t.id]=o;record(t,(t.L?FLAG[t.L]+' ':'')+(t.q||t.s),o,t.ok,ok);if(ok)exState.wrong.delete(t.id);else exState.wrong.add(t.id);finish(o,false)})}
+function taskLis(t){const opts=shuf([t.ok,...t.bad]);app.innerHTML=head()+`<p class="q">Послушайте фразу${t.L?' ('+LNAME[t.L]+')':''} и выберите перевод:</p><button class="btn alt" id="pl">🔊 Послушать ещё раз</button><div id="reveal"></div>`+opts.map((o,i)=>`<div class="ow"><button class="opt" data-o="${i}">${esc(o)}</button></div>`).join('')+`<div id="fbx"></div>`;
+const LL=t.L?LV[t.L]:'tr-TR';$('#pl').onclick=()=>one(t.t,$('#pl'),LL);let answered=false;
+const finish=(o,review)=>{answered=true;const ok=o===t.ok;const btns=[...app.querySelectorAll('.opt')];const okBtn=btns.find(x=>opts[+x.dataset.o]===t.ok);const chBtn=btns.find(x=>opts[+x.dataset.o]===o);okBtn.classList.add('ok');$('#reveal').innerHTML=`<div class="card"><span class="tr">${esc(t.t)}</span>${t.L?ctlL(t.t,t.L):ctl(t.t,1)}${trBox(t.t)}</div>`;
+ if(ok){if(review){$('#fbx').innerHTML=`<div class="fb ok"><b>✅ Верно: ${esc(t.ok)}</b></div>`+againRow();bindAgain(t)}else sayA(t.t,null,LL).then(()=>setTimeout(()=>{if(exState&&exState.tasks[exState.idx]===t)next()},500))}
+ else{chBtn.classList.add('bad');$('#fbx').innerHTML=`<div class="fb bad"><b>Верно: ${esc(t.ok)}</b></div>`+againRow();bindAgain(t);if(!review)setTimeout(()=>{if(exState&&exState.tasks[exState.idx]===t)sayA(t.t,null,LL)},1000)}};
+if(SEEN[t.id]!==undefined)finish(SEEN[t.id],true);else if(auto)setTimeout(()=>one(t.t,$('#pl'),LL),300);
+app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(answered)return;stop();const o=opts[+b.dataset.o];const ok=o===t.ok;SEEN[t.id]=o;record(t,(t.L?FLAG[t.L]+' ':'')+'Аудирование: '+t.t,o,t.ok,ok);if(ok)exState.wrong.delete(t.id);else exState.wrong.add(t.id);finish(o,false)})}
+function taskMatch(t){if(SEEN[t.id]!==undefined){const m=SEEN[t.id];app.innerHTML=head()+`<p class="q">Соедините пары — вы уже собрали все пары:</p><div class="card">${t.pairs.map(p=>`<div style="padding:3px 0"><b>${esc(p[0])}</b> — ${esc(p[1])}</div>`).join('')}</div><div class="fb ${m?'bad':'ok'}"><b>${m?'Ошибок по пути: '+m:'✅ Без ошибок'}</b></div>`+againRow();bindAgain(t);return}
+const L=shuf(t.pairs.map(p=>p[0])),R=shuf(t.pairs.map(p=>p[1]));let sel=null,left=t.pairs.length,miss=0;
+app.innerHTML=head()+`<p class="q">Соедините пары: сначала ${t.src?'слово ('+LNAME[t.src]+')':'турецкое слово'}, потом ${t.lang==='en'?'английское':'перевод'}.</p><div class="mt"><div>${L.map((w,i)=>`<button data-l="${i}" style="width:100%;margin-bottom:8px">${esc(w)}</button>`).join('')}</div><div>${R.map((w,i)=>`<button data-r="${i}" style="width:100%;margin-bottom:8px">${esc(w)}</button>`).join('')}</div></div><div id="fbx"></div>`;
+app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel','bad'));b.classList.add('sel');sel=b;if(auto)one(L[+b.dataset.l],null,t.src?LV[t.src]:'tr-TR')});
+app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(!sel)return;const tw=L[+sel.dataset.l],rw=R[+b.dataset.r];const ok=t.pairs.some(p=>p[0]===tw&&p[1]===rw);if(ok){sel.classList.add('done');b.classList.add('done');sel.classList.remove('sel');sel=null;left--;if(!left){SEEN[t.id]=miss;record(t,'Соедините пары',miss?'ошибок: '+miss:'без ошибок','все пары',!miss);if(miss)exState.wrong.add(t.id);else exState.wrong.delete(t.id);setTimeout(()=>{if(exState&&exState.tasks[exState.idx]===t)next()},700)}}else{miss++;b.classList.add('bad');sel.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),700);$('#fbx').innerHTML=`<div class="fb bad">${esc(tw)} — ${esc(t.pairs.find(p=>p[0]===tw)[1])}</div>`}})}
+if(location.protocol==='file:')window.__T={EX,PAGES,pi:()=>pi,expand,ex:()=>exState};
 /* ---------- запуск ---------- */
 if(WHO)sendEvent('visit');
 render();
