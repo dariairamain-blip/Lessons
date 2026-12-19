@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patiententexte Deutsch – Petra</title>
+<meta name="claude:search" content="A growing collection of German texts for dental patients about All-on-4 and All-on-6: the clinic and professor's approval, both treatments, the titanium bar, zirconia and monolithic zirconia crowns and bridges, free tooth extractions, veneers (E.max) versus crowns and how much tooth is ground down, root canal treatment, package contents and a full set of patient questions with answers. Each text comes in three levels (A1–A2, A2–B1, professional), playable at speed 0.7 as a whole or sentence by sentence, with a German–Russian word list and tap-any-word and per-sentence translations into Russian and English.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#111,#eee);--card:light-dark(#eef3f8,#1a2431);--ac:#0b1f4b;--hi:#e0115f;--mut:light-dark(#555,#aaa);--ln:light-dark(#d5dde6,#2a3545)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--ac:#3b5ba8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:0 14px 30px}
+h1{font-size:24px;line-height:1.15;margin:14px 0 6px}
+.note{color:var(--mut);font-size:14px;margin:0 0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:8px 14px}
+.lv{display:flex;gap:6px;max-width:720px;margin:0 auto}
+.lv button{flex:1;background:var(--card);color:var(--ink);border:2px solid transparent}
+.lv button[aria-pressed=true]{background:var(--hi);color:#fff}
+</style>
+<div id="gate" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px">
+<form id="gf" style="width:100%;max-width:360px;text-align:center">
+<h1 style="margin-bottom:16px">Patiententexte Deutsch</h1>
+<label for="gc" style="display:block;margin-bottom:8px">Введите код</label>
+<input id="gc" autocomplete="off" autocapitalize="off" style="font:inherit;font-size:18px;width:100%;padding:12px;border-radius:10px;border:2px solid var(--ln);background:var(--card);color:var(--ink);text-align:center">
+<p id="ge" style="color:var(--hi);min-height:1.5em;margin:8px 0"></p>
+<button type="submit" style="width:100%">Войти</button>
+<p class="note" style="margin-top:40px">© Daria Botina</p>
+</form></div>
+<script>{
+const g=document.getElementById('gate');
+const norm=s=>s.toLowerCase().replace(/[\s\-_.]/g,'').replace(/[дарьяиjвb]/g,c=>({д:'d',а:'a',р:'r',ь:'',я:'ia',и:'i',j:'i',в:'b'}[c]??c));
+const ok=s=>['dariab2','dariiab2','darib2'].includes(norm(s));
+let saved='';try{saved=localStorage.getItem('pt-code')||''}catch(e){}
+if(ok(saved))g.remove();
+else document.getElementById('gf').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('gc').value;if(ok(v)){try{localStorage.setItem('pt-code',v)}catch(x){}g.remove()}else document.getElementById('ge').textContent='Неверный код'});
+}</script>
+<div class="bar"><div class="lv" id="lv"><button data-l="a">A1–A2</button><button data-l="s">A2–B1</button><button data-l="p">Profi</button></div></div>
+<main>
+<h1>Patiententexte Deutsch – Petra</h1>
+<p class="note">Скорость 0,7 · 🔊 — прослушать предложение или слово · 🌐 — перевод предложения · нажми на любое слово — перевод на русский и английский · уровень выбирается вверху</p>
+<style>
+details.grp{background:var(--card);border-radius:14px;padding:6px 14px;margin-bottom:10px}
+details.grp summary{font-weight:700;cursor:pointer;padding:8px 0}
+.toc a{display:block;color:var(--hi);padding:4px 0;font-weight:600}
+h2{font-size:15px;margin:28px 0 4px;color:var(--mut);font-weight:600}
+section.c{scroll-margin-top:72px}
+h3{font-size:21px;line-height:1.2;margin:0 0 10px}
+.c{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.s{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--ln)}
+.s p{margin:0}
+.tx{flex:1}
+.trl{margin-top:6px;font-size:15px;color:var(--mut)}
+.trl b{color:var(--ink);font-size:12px;margin-right:6px}
+.s button.tr{background:var(--card);border:2px solid var(--ln)}
+.s.on p{color:var(--hi)}
+button{font:inherit;font-size:16px;border:0;border-radius:10px;min-height:44px;min-width:44px;padding:8px 14px;background:var(--ac);color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button.all{background:var(--hi);margin:0 8px 10px 0}
+button.st{background:#666;margin-bottom:10px}
+.s button{padding:6px 10px;flex:none}
+.lvl{display:inline-block;font-size:13px;font-weight:700;color:var(--hi);margin-bottom:6px}
+details.d summary{cursor:pointer;font-weight:600;padding:10px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:5px 6px;border-top:1px solid var(--ln);vertical-align:top}
+td:first-child{font-weight:600;width:45%}
+td button{min-height:36px;min-width:36px;padding:2px 8px;font-size:14px;margin-left:6px}
+.wd{cursor:pointer;border-bottom:1px dotted var(--mut)}
+.wd.sel{background:var(--hi);color:#fff;border-radius:4px}
+#pop{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:3px solid var(--hi);padding:14px 16px 18px;box-shadow:0 -6px 20px #0003;display:none}
+#pop.on{display:block}
+#pop .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start}
+#pop b{font-size:20px}
+#pop .r{grid-column:1/-1;font-size:17px}
+#pop .r span{color:var(--mut);font-size:13px;display:inline-block;width:2.2em}
+#pop .x{background:#666}
+</style>
+<div id="toc"></div>
+<div id="topics"></div>
+</main>
+<div id="pop" role="dialog" aria-label="Перевод"><div class="in"><b id="pw"></b><div><button id="ps" aria-label="anhören">🔊</button> <button class="x" id="px" aria-label="Закрыть">✕</button></div><div class="r"><span>RU</span><em id="pru"></em></div><div class="r"><span>EN</span><em id="pen"></em></div></div></div>
+<script src="patiententexte-lex.js"></script>
+<script src="patiententexte-texts.js"></script>
+<script src="patiententexte-tr.js"></script>
+<script>{
+const G=window.GROUPS,LEX=window.LEX;
+const L={a:"A1–A2",s:"A2–B1",p:"Profi"};
+let lvl='a';try{lvl=localStorage.getItem('pt-lvl')||'a'}catch(e){}
+const ss=window.speechSynthesis;
+const vo=()=>{try{const v=ss.getVoices();return v.find(x=>/^de-DE/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clr=()=>document.querySelectorAll('.s.on').forEach(x=>x.classList.remove('on'));
+const spk=t=>t.replace(/CAD\/CAM/g,'CAD CAM').replace(/3D/g,'3 D');
+function say(list,el){try{ss.cancel();clr();list.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(spk(t));u.lang='de-DE';u.rate=0.7;const v=vo();if(v)u.voice=v;if(el){u.onstart=()=>{clr();el[i]&&el[i].classList.add('on')};u.onend=()=>{if(i===list.length-1)clr()}}ss.speak(u)})}catch(e){}}
+const RE=/[A-Za-zÄÖÜäöüß0-9][A-Za-zÄÖÜäöüß0-9\-\/]*(?:\.[a-z]+)?/g;
+function dict(T,extra){const m=new Map();[...T.join(' ').match(RE)||[],...(extra||[])].forEach(w=>{if(/^\d+$/.test(w))return;const k=w.toLocaleLowerCase('de');if(!m.has(k)&&LEX[k])m.set(k,w)});
+return [...m.entries()].map(([k,w])=>{const v=LEX[k],i=v.indexOf(' · ');return i>0?[v.slice(0,i),v.slice(i+3)]:[w,v]}).sort((a,b)=>a[0].replace(/^(der|die|das) /,'').localeCompare(b[0].replace(/^(der|die|das) /,''),'de'))}
+document.getElementById('toc').innerHTML=G.map((g,gi)=>'<details class="grp"'+(gi===0?' open':'')+'><summary>'+esc(g.g)+'</summary><div class="toc">'+g.t.map(t=>'<a href="#'+t.id+'">'+esc(t.title)+'</a>').join('')+'</div></details>').join('');
+function render(){
+document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lvl));
+document.getElementById('topics').innerHTML=G.map(g=>'<h2>'+esc(g.g)+'</h2>'+g.t.map(t=>{const T=t[lvl];return '<section class="c" id="'+t.id+'"><h3>'+esc(t.title)+'</h3><span class="lvl">'+L[lvl]+'</span><div><button class="all" data-id="'+t.id+'">▶ Весь текст 0,7</button><button class="st">■ Stop</button></div>'+T.map((x,i)=>'<div class="s"><button data-id="'+t.id+'" data-i="'+i+'" aria-label="Satz anhören">🔊</button><div class="tx"><p>'+wordify(x)+'</p><div class="trl" hidden></div></div><button class="tr" data-id="'+t.id+'" data-i="'+i+'" aria-label="Перевод">🌐</button></div>').join('')+'<details class="d"><summary>📖 Словарь</summary><table>'+dict(T,lvl==='p'?t.x:null).map(r=>'<tr><td>'+esc(r[0])+'<button class="w" aria-label="anhören">🔊</button></td><td>'+esc(r[1])+'</td></tr>').join('')+'</table></details></section>'}).join('')).join('');
+}
+function wordify(t){let o='',last=0;t.replace(RE,(w,i)=>{o+=esc(t.slice(last,i));const k=w.toLocaleLowerCase('de');o+=LEX[k]?'<span class="wd" data-k="'+esc(k)+'" data-w="'+esc(w)+'">'+esc(w)+'</span>':esc(w);last=i+w.length;return w});return o+esc(t.slice(last))}
+const pop=document.getElementById('pop');let curW='';
+function showWord(el){document.querySelectorAll('.wd.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');const k=el.dataset.k,v=LEX[k],i=v.indexOf(' · ');curW=el.dataset.w;document.getElementById('pw').textContent=i>0?v.slice(0,i):curW;document.getElementById('pru').textContent=i>0?v.slice(i+3):v;document.getElementById('pen').textContent=(window.LEX_EN||{})[k]||'';pop.classList.add('on');say([curW])}
+document.getElementById('ps').onclick=()=>say([curW]);
+document.getElementById('px').onclick=()=>{pop.classList.remove('on');document.querySelectorAll('.wd.sel').forEach(x=>x.classList.remove('sel'))};
+const find=id=>{for(const g of G)for(const t of g.t)if(t.id===id)return t};
+document.getElementById('topics').addEventListener('click',e=>{const wd=e.target.closest('.wd');if(wd){showWord(wd);return}const b=e.target.closest('button');if(!b)return;const sec=b.closest('section');const rows=[...sec.querySelectorAll('.s')];
+if(b.classList.contains('tr')){const r=(window.TR[b.dataset.id]||{})[lvl][+b.dataset.i];const d=b.parentNode.querySelector('.trl');if(d.hidden){d.innerHTML='<div><b>RU</b>'+esc(r[0])+'</div><div><b>EN</b>'+esc(r[1])+'</div>';d.hidden=false}else d.hidden=true;return}
+if(b.classList.contains('st')){try{ss.cancel()}catch(x){}clr();return}
+if(b.classList.contains('w')){say([b.parentNode.firstChild.textContent.replace(/^(der|die|das) /,m=>m).replace(/ \(.*\)/,'')]);return}
+const T=find(b.dataset.id)[lvl];
+if(b.classList.contains('all'))say(T,rows);else{const i=+b.dataset.i;say([T[i]],[rows[i]])}});
+document.getElementById('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=b.dataset.l;try{localStorage.setItem('pt-lvl',lvl)}catch(x){}try{ss.cancel()}catch(x){}render()});
+render();
+}</script>
+</body></html>
