@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Patiententexte Deutsch – Petra</title>
-<meta name="claude:search" content="A growing collection of German texts for dental patients about All-on-4 and All-on-6: the clinic and professor's approval, both treatments, the titanium bar, zirconia and monolithic zirconia crowns and bridges, free tooth extractions, veneers (E.max) versus crowns and how much tooth is ground down, root canal treatment, package contents and a full set of patient questions with answers. Each text comes in three levels (A1–A2, A2–B1, professional), playable at speed 0.7 as a whole or sentence by sentence, with a German–Russian word list and tap-any-word and per-sentence translations into Russian and English.">
+<meta name="claude:search" content="A growing collection of German texts for dental patients about All-on-4 and All-on-6: the clinic and professor's approval, both treatments, the titanium bar, zirconia and monolithic zirconia crowns and bridges, free tooth extractions, veneers (E.max) versus crowns and how much tooth is ground down, root canal treatment, package contents and a full set of patient questions with answers. Each text comes in three levels (A1–A2, A2–B1, professional), playable at speed 0.7 as a whole or sentence by sentence, with a German–Russian word list and tap-any-word and per-sentence translations into Russian and English, plus a self-test after each topic: Russian sentences with hidden German answers.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#111,#eee);--card:light-dark(#eef3f8,#1a2431);--ac:#0b1f4b;--hi:#e0115f;--mut:light-dark(#555,#aaa);--ln:light-dark(#d5dde6,#2a3545)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--ac:#3b5ba8}
@@ -15,8 +15,9 @@ h1{font-size:24px;line-height:1.15;margin:14px 0 6px}
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:8px 14px}
 .lv{display:flex;gap:6px;max-width:720px;margin:0 auto}
-.lv button{flex:1;background:var(--card);color:var(--ink);border:2px solid transparent}
+.lv button{flex:1;font-size:15px;padding:8px 6px;background:var(--card);color:var(--ink);border:2px solid transparent}
 .lv button[aria-pressed=true]{background:var(--hi);color:#fff}
+.lv .exm{flex:1.4}
 </style>
 <div id="gate" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px">
 <form id="gf" style="width:100%;max-width:360px;text-align:center">
@@ -29,16 +30,17 @@ h1{font-size:24px;line-height:1.15;margin:14px 0 6px}
 </form></div>
 <script>{
 const g=document.getElementById('gate');
-const norm=s=>s.toLowerCase().replace(/[\s\-_.]/g,'').replace(/[дарьяиjвb]/g,c=>({д:'d',а:'a',р:'r',ь:'',я:'ia',и:'i',j:'i',в:'b'}[c]??c));
-const ok=s=>['dariab2','dariiab2','darib2'].includes(norm(s));
+const MAP={а:'a',б:'b',в:'b',д:'d',е:'e',и:'i',й:'i',р:'r',ь:'',ъ:'',я:'ia',j:'i',y:'i'};
+const norm=s=>[...String(s).toLowerCase().replace(/[^a-z0-9а-яё]/g,'')].map(c=>MAP[c]??c).join('');
+const ok=s=>['dariab2','dariiab2'].includes(norm(s));
 let saved='';try{saved=localStorage.getItem('pt-code')||''}catch(e){}
 if(ok(saved))g.remove();
 else document.getElementById('gf').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('gc').value;if(ok(v)){try{localStorage.setItem('pt-code',v)}catch(x){}g.remove()}else document.getElementById('ge').textContent='Неверный код'});
 }</script>
-<div class="bar"><div class="lv" id="lv"><button data-l="a">A1–A2</button><button data-l="s">A2–B1</button><button data-l="p">Profi</button></div></div>
+<div class="bar"><div class="lv" id="lv"><button data-l="a">A1–A2</button><button data-l="s">A2–B1</button><button data-l="p">Profi</button><button data-m="exam" class="exm">🎓 Экзамен</button></div></div>
 <main>
 <h1>Patiententexte Deutsch – Petra</h1>
-<p class="note">Скорость 0,7 · 🔊 — прослушать предложение или слово · 🌐 — перевод предложения · нажми на любое слово — перевод на русский и английский · уровень выбирается вверху</p>
+<p class="note">Скорость 0,7 · 🔊 — прослушать предложение или слово · 🌐 — перевод предложения · 🎓 Экзамен — кнопка вверху · нажми на любое слово — перевод на русский и английский · уровень выбирается вверху</p>
 <style>
 details.grp{background:var(--card);border-radius:14px;padding:6px 14px;margin-bottom:10px}
 details.grp summary{font-weight:700;cursor:pointer;padding:8px 0}
@@ -59,6 +61,21 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 button.all{background:var(--hi);margin:0 8px 10px 0}
 button.st{background:#666;margin-bottom:10px}
 .s button{padding:6px 10px;flex:none}
+.ex summary{color:var(--hi)}
+.exlv{display:flex;gap:6px;margin:6px 0}
+.exlv button{flex:1;background:var(--bg);color:var(--ink);border:2px solid var(--ln)}
+.exlv button[aria-pressed=true]{background:var(--hi);color:#fff;border-color:var(--hi)}
+.exprog{margin:6px 0 0}
+.ex summary{font-size:18px}
+.exdone{margin-top:12px;width:100%;background:#1f7a4d}
+
+.exr{border-top:1px solid var(--ln);padding:8px 0}
+.exr p{margin:0 0 6px}
+.exb{background:var(--card);color:var(--ink);border:2px solid var(--ln);min-height:40px;padding:4px 14px}
+.exa{margin-top:8px;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.exa[hidden]{display:none}
+.exa button{flex:none;padding:6px 10px}
+.exall{margin:4px 0 8px;background:var(--hi)}
 .lvl{display:inline-block;font-size:13px;font-weight:700;color:var(--hi);margin-bottom:6px}
 details.d summary{cursor:pointer;font-weight:600;padding:10px 0 4px}
 table{width:100%;border-collapse:collapse;font-size:16px}
@@ -85,7 +102,8 @@ td button{min-height:36px;min-width:36px;padding:2px 8px;font-size:14px;margin-l
 <script>{
 const G=window.GROUPS,LEX=window.LEX;
 const L={a:"A1–A2",s:"A2–B1",p:"Profi"};
-let lvl='a';try{lvl=localStorage.getItem('pt-lvl')||'a'}catch(e){}
+let lvl='a',mode='learn',PASS={};try{lvl=localStorage.getItem('pt-lvl')||'a';mode=localStorage.getItem('pt-mode')||'learn';PASS=JSON.parse(localStorage.getItem('pt-pass')||'{}')}catch(e){}
+const savePass=()=>{try{localStorage.setItem('pt-pass',JSON.stringify(PASS))}catch(e){}};
 const ss=window.speechSynthesis;
 const vo=()=>{try{const v=ss.getVoices();return v.find(x=>/^de-DE/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -96,9 +114,15 @@ const RE=/[A-Za-zÄÖÜäöüß0-9][A-Za-zÄÖÜäöüß0-9\-\/]*(?:\.[a-z]+)?/g
 function dict(T,extra){const m=new Map();[...T.join(' ').match(RE)||[],...(extra||[])].forEach(w=>{if(/^\d+$/.test(w))return;const k=w.toLocaleLowerCase('de');if(!m.has(k)&&LEX[k])m.set(k,w)});
 return [...m.entries()].map(([k,w])=>{const v=LEX[k],i=v.indexOf(' · ');return i>0?[v.slice(0,i),v.slice(i+3)]:[w,v]}).sort((a,b)=>a[0].replace(/^(der|die|das) /,'').localeCompare(b[0].replace(/^(der|die|das) /,''),'de'))}
 document.getElementById('toc').innerHTML=G.map((g,gi)=>'<details class="grp"'+(gi===0?' open':'')+'><summary>'+esc(g.g)+'</summary><div class="toc">'+g.t.map(t=>'<a href="#'+t.id+'">'+esc(t.title)+'</a>').join('')+'</div></details>').join('');
+function examOld(t){const R=(window.TR[t.id]||{})[lvl]||[],T=t[lvl];return '<details class="d ex"><summary>🎓 Экзамен: скажи по-немецки</summary><p class="note">Скажите предложение вслух по-немецки, потом нажмите «Ответ» и проверьте себя.</p><button class="exall" data-id="'+t.id+'">👁 Показать все ответы</button>'+R.map((r,i)=>'<div class="exr"><p>'+(i+1)+'. '+esc(r[0])+'</p><button class="exb" aria-expanded="false">Ответ</button><div class="exa" hidden><button class="exs" data-id="'+t.id+'" data-i="'+i+'" aria-label="anhören">🔊</button> '+esc(T[i])+'</div></div>').join('')+'</details>'}
+function examList(t){const R=(window.TR[t.id]||{})[lvl]||[];return '<p class="note">Скажите предложение вслух по-немецки, потом нажмите «Ответ» и проверьте себя.</p><button class="exall" data-id="'+t.id+'">👁 Показать все ответы</button>'+R.map((r,i)=>'<div class="exr"><p>'+(i+1)+'. '+esc(r[0])+'</p><button class="exb" aria-expanded="false">Ответ</button><div class="exa" hidden><button class="exs" data-id="'+t.id+'" data-i="'+i+'" aria-label="anhören">🔊</button> '+esc(t[lvl][i])+'</div></div>').join('')}
+function renderExam(){const P=PASS[lvl]||{};let n=0,d=0;G.forEach(g=>g.t.forEach(t=>{n++;if(P[t.id])d++}));
+document.getElementById('topics').innerHTML='<section class="c exhead"><h3>🎓 Экзамен</h3><p class="note">Выберите уровень. Сдавайте по одной теме, когда удобно: отметка «сдано» сохраняется.</p><div class="exlv">'+['a','s','p'].map(l=>'<button class="exl" data-l="'+l+'" aria-pressed="'+(l===lvl)+'">'+L[l]+'</button>').join('')+'</div><p class="exprog">Сдано на уровне '+L[lvl]+': <b>'+d+' из '+n+'</b></p></section>'+G.map(g=>'<h2>'+esc(g.g)+'</h2>'+g.t.map(t=>{const ok=!!P[t.id];return '<section class="c" id="'+t.id+'"><details class="d ex"><summary>'+(ok?'✅ ':'')+esc(t.title)+'</summary>'+examList(t)+'<button class="exdone" data-id="'+t.id+'">'+(ok?'↩ Снять отметку «сдано»':'✅ Тема сдана')+'</button></details></section>'}).join('')).join('')}
 function render(){
+document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m?mode==='exam':(mode==='learn'&&b.dataset.l===lvl)));
+if(mode==='exam'){renderExam();return}
 document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lvl));
-document.getElementById('topics').innerHTML=G.map(g=>'<h2>'+esc(g.g)+'</h2>'+g.t.map(t=>{const T=t[lvl];return '<section class="c" id="'+t.id+'"><h3>'+esc(t.title)+'</h3><span class="lvl">'+L[lvl]+'</span><div><button class="all" data-id="'+t.id+'">▶ Весь текст 0,7</button><button class="st">■ Stop</button></div>'+T.map((x,i)=>'<div class="s"><button data-id="'+t.id+'" data-i="'+i+'" aria-label="Satz anhören">🔊</button><div class="tx"><p>'+wordify(x)+'</p><div class="trl" hidden></div></div><button class="tr" data-id="'+t.id+'" data-i="'+i+'" aria-label="Перевод">🌐</button></div>').join('')+'<details class="d"><summary>📖 Словарь</summary><table>'+dict(T,lvl==='p'?t.x:null).map(r=>'<tr><td>'+esc(r[0])+'<button class="w" aria-label="anhören">🔊</button></td><td>'+esc(r[1])+'</td></tr>').join('')+'</table></details></section>'}).join('')).join('');
+document.getElementById('topics').innerHTML=G.map(g=>'<h2>'+esc(g.g)+'</h2>'+g.t.map(t=>{const T=t[lvl];return '<section class="c" id="'+t.id+'"><h3>'+esc(t.title)+'</h3><span class="lvl">'+L[lvl]+'</span><div><button class="all" data-id="'+t.id+'">▶ Весь текст 0,7</button><button class="st">■ Stop</button></div>'+T.map((x,i)=>'<div class="s"><button data-id="'+t.id+'" data-i="'+i+'" aria-label="Satz anhören">🔊</button><div class="tx"><p>'+wordify(x)+'</p><div class="trl" hidden></div></div><button class="tr" data-id="'+t.id+'" data-i="'+i+'" aria-label="Перевод">🌐</button></div>').join('')+'<details class="d"><summary>📖 Словарь</summary><table>'+dict(T,lvl==='p'?t.x:null).map(r=>'<tr><td>'+esc(r[0])+'<button class="w" aria-label="anhören">🔊</button></td><td>'+esc(r[1])+'</td></tr>').join('')+'</table></details>'+'</section>'}).join('')).join('');
 }
 function wordify(t){let o='',last=0;t.replace(RE,(w,i)=>{o+=esc(t.slice(last,i));const k=w.toLocaleLowerCase('de');o+=LEX[k]?'<span class="wd" data-k="'+esc(k)+'" data-w="'+esc(w)+'">'+esc(w)+'</span>':esc(w);last=i+w.length;return w});return o+esc(t.slice(last))}
 const pop=document.getElementById('pop');let curW='';
@@ -106,13 +130,18 @@ function showWord(el){document.querySelectorAll('.wd.sel').forEach(x=>x.classLis
 document.getElementById('ps').onclick=()=>say([curW]);
 document.getElementById('px').onclick=()=>{pop.classList.remove('on');document.querySelectorAll('.wd.sel').forEach(x=>x.classList.remove('sel'))};
 const find=id=>{for(const g of G)for(const t of g.t)if(t.id===id)return t};
-document.getElementById('topics').addEventListener('click',e=>{const wd=e.target.closest('.wd');if(wd){showWord(wd);return}const b=e.target.closest('button');if(!b)return;const sec=b.closest('section');const rows=[...sec.querySelectorAll('.s')];
+document.getElementById('topics').addEventListener('click',e=>{const wd=e.target.closest('.wd');if(wd){showWord(wd);return}const b=e.target.closest('button');if(!b)return;const sec=b.closest('section');const rows=sec?[...sec.querySelectorAll('.s')]:[];
+if(b.classList.contains('exl')){lvl=b.dataset.l;try{localStorage.setItem('pt-lvl',lvl)}catch(x){}render();return}
+if(b.classList.contains('exdone')){const id=b.dataset.id;PASS[lvl]=PASS[lvl]||{};if(PASS[lvl][id])delete PASS[lvl][id];else PASS[lvl][id]=1;savePass();render();const s=document.getElementById(id);if(s)s.scrollIntoView({block:'start'});return}
+if(b.classList.contains('exb')){const a=b.nextElementSibling;a.hidden=!a.hidden;b.textContent=a.hidden?'Ответ':'Скрыть';b.setAttribute('aria-expanded',!a.hidden);return}
+if(b.classList.contains('exall')){const box=b.parentNode;const show=b.dataset.on!=='1';box.querySelectorAll('.exa').forEach(a=>a.hidden=!show);box.querySelectorAll('.exb').forEach(x=>{x.textContent=show?'Скрыть':'Ответ';x.setAttribute('aria-expanded',show)});b.dataset.on=show?'1':'0';b.textContent=show?'🙈 Скрыть все ответы':'👁 Показать все ответы';return}
+if(b.classList.contains('exs')){const t=find(b.dataset.id);say([t[lvl][+b.dataset.i]]);return}
 if(b.classList.contains('tr')){const r=(window.TR[b.dataset.id]||{})[lvl][+b.dataset.i];const d=b.parentNode.querySelector('.trl');if(d.hidden){d.innerHTML='<div><b>RU</b>'+esc(r[0])+'</div><div><b>EN</b>'+esc(r[1])+'</div>';d.hidden=false}else d.hidden=true;return}
 if(b.classList.contains('st')){try{ss.cancel()}catch(x){}clr();return}
 if(b.classList.contains('w')){say([b.parentNode.firstChild.textContent.replace(/^(der|die|das) /,m=>m).replace(/ \(.*\)/,'')]);return}
 const T=find(b.dataset.id)[lvl];
 if(b.classList.contains('all'))say(T,rows);else{const i=+b.dataset.i;say([T[i]],[rows[i]])}});
-document.getElementById('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=b.dataset.l;try{localStorage.setItem('pt-lvl',lvl)}catch(x){}try{ss.cancel()}catch(x){}render()});
+document.getElementById('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){mode='exam'}else{mode='learn';lvl=b.dataset.l}try{localStorage.setItem('pt-lvl',lvl);localStorage.setItem('pt-mode',mode)}catch(x){}try{ss.cancel()}catch(x){}render();scrollTo(0,0)});
 render();
 }</script>
 </body></html>
